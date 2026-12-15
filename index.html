@@ -291,7 +291,7 @@ button:disabled{cursor:default}
 {
 const $=s=>document.querySelector(s);
 const KEY='bg27-tileshift-v1';
-const VER='2.0 · 15 Dec 2026';
+const VER='2.1 · 15 Dec 2026';
 const SHOT_H={open:538,shift:538,turn:538};
 const P=[{n:'You',l:'Y'},{n:'Fox',l:'F'},{n:'Owl',l:'O'},{n:'Panda',l:'P'}];
 const CN=['red','blue','green','purple'];
@@ -1001,7 +1001,7 @@ function start(data){
   if(S) render(); else {S={round:0,scores:[0,0,0,0],hist:[],matchOver:true,pool:[],racks:[[],[],[],[]],board:[],opened:[0,0,0,0],turn:0,over:true,last:['','','',''],fresh:[],from:[],res:{w:0,gain:[0,0,0,0],pen:[0,0,0,0],racks:[[],[],[],[]]}}; render(); S=null}
   showHome();
 }
-try{if(location.protocol==='https:'&&'serviceWorker'in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker'in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

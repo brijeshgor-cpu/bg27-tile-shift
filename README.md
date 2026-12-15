@@ -34,4 +34,5 @@ Once GitHub Pages is on, open https://brijeshgor-cpu.github.io/bg27-tile-shift/ 
 - **iPhone / iPad (Safari):** Share → Add to Home Screen.
 - **Android (Chrome):** menu ⋮ → Add to Home screen (or Install app).
 
-It opens full-screen like an app and works offline after the first visit. Icons are built by `node tools/make-icons.cjs`.
+It opens full-screen like an app and works offline after the first visit: the game, icons, guide pictures and font
+are all saved on the phone (`sw.js`), and on a weak signal it falls back to the saved copy after 3 seconds. Icons are built by `node tools/make-icons.cjs`.
