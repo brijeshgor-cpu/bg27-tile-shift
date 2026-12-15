@@ -1,7 +1,7 @@
 // Offline support. Everything the game needs is saved on first visit, so it plays with no connection.
 // Pages: try the network first (so updates show at once) but give up after 3 seconds and use the saved copy.
 // Fonts: saved copy first. Bump CACHE when files change so phones drop the old copy.
-const CACHE='bg27-tile-shift-v7';
+const CACHE='bg27-tile-shift-v8';
 const FILES=['./','index.html','manifest.webmanifest',
   'icons/icon.svg','icons/favicon-32.png','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png',
   'help/open-light.webp','help/open-dark.webp','help/shift-light.webp','help/shift-dark.webp','help/turn-light.webp','help/turn-dark.webp'];

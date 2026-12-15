@@ -17,8 +17,9 @@ or **Return to rack**. A tile dropped on empty table joins the group you're buil
 one move; Reset puts every tile back where it was at the start of your turn (Undo brings your moves back); Hint makes playable tiles bounce; Sort switches between number and colour order. The turn-order strip at the
 top lights up whoever is playing, and tiles a computer player just placed keep a ring in its colour until your next move.
 
-The sun / moon button at the top switches light and dark mode. The menu (one screen) has opponents Easy / Normal / Hard
-(Normal also splits runs; Hard also borrows table tiles), pace, theme (Auto / Light / Dark), your record, and How to play.
+The sun / moon button at the top switches light and dark mode. The gear icon opens Settings (one screen): opponents Easy / Normal / Hard
+(Normal also splits runs; Hard also borrows table tiles), pace, table tiles (Standard, or Fit table: tiles shrink so every group on the table shows without scrolling),
+theme (Auto / Light / Dark), your record, and How to play.
 A game in progress is saved in the browser.
 
 The **?** button at the top opens Rules & combinations: every valid run and set (with jokers), the 30-point

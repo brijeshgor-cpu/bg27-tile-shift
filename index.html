@@ -45,6 +45,7 @@ button:disabled{cursor:default}
 .menu .set{padding:9px 0}.menu .set:last-of-type{border-bottom:0}
 .menu .stats{margin:10px 0 14px}.menu .stats div{padding:8px 4px}.menu .stats b{font-size:18px}
 .menu .big-btn{height:50px}
+@media (max-height:720px){.menu .set small{display:none}.menu .set{padding:6px 0}.menu .lead{margin:2px 0 2px}.menu .stats{margin:8px 0 10px}.menu .stats div{padding:6px 4px}.menu .mrow{margin-top:8px}.menu .ver{margin-top:6px}}
 .ib{width:44px;height:44px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex:none}
 .burger{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
 .score{width:auto;min-width:44px;padding:0 10px;flex-direction:column;line-height:1}
@@ -98,6 +99,7 @@ button:disabled{cursor:default}
 .tile{--w:var(--tw);width:var(--w);height:calc(var(--w)*1.32);border-radius:calc(var(--w)*.2);background:var(--tc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.05);flex:none;position:relative;touch-action:none;cursor:grab;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),inset 0 0 0 1.5px rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s,opacity .2s}
 .grp .tile{--w:var(--bw)}
+.grp .tile b{font-size:max(11px,calc(var(--w)*.52))}
 .tile b{font-size:calc(var(--w)*.52);font-weight:800;line-height:1;letter-spacing:-.04em}
 .tile .sh{width:calc(var(--w)*.19);aspect-ratio:1;background:rgba(255,255,255,.9);display:block}
 .c0{--tc:var(--t0)}.c1{--tc:var(--t1)}.c2{--tc:var(--t2)}.c3{--tc:var(--t3)}
@@ -265,7 +267,7 @@ button:disabled{cursor:default}
 <body>
 <div id="app">
   <header class="top">
-    <div class="hl"><button class="ib" id="menuB" aria-label="Menu"><span class="burger"></span></button><button class="ib" id="helpB" aria-label="Rules and tile combinations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.6"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg></button></div>
+    <div class="hl"><button class="ib" id="menuB" aria-label="Settings and menu"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="ib" id="helpB" aria-label="Rules and tile combinations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.6"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg></button></div>
     <div class="ttl"><div class="brand">Tile Shift</div><div class="rnd"><span id="rndT">Round 1 of 4</span><span class="pool" id="poolC"><i></i><b id="poolN">0</b></span></div></div>
     <div class="hr"><button class="ib thm" data-thm aria-label="Switch light or dark mode"></button><button class="ib score" id="scoreB" aria-label="Scores"><span id="myScore">0</span><small>pts</small></button></div>
   </header>
@@ -291,7 +293,7 @@ button:disabled{cursor:default}
 {
 const $=s=>document.querySelector(s);
 const KEY='bg27-tileshift-v1';
-const VER='2.1 · 15 Dec 2026';
+const VER='2.2 · 15 Dec 2026';
 const SHOT_H={open:538,shift:538,turn:538};
 const P=[{n:'You',l:'Y'},{n:'Fox',l:'F'},{n:'Owl',l:'O'},{n:'Panda',l:'P'}];
 const CN=['red','blue','green','purple'];
@@ -299,7 +301,7 @@ const C=id=>Math.floor(id/26), N=id=>Math.floor(id%26/2)+1, J=id=>id>=104;
 const tv=id=>J(id)?30:N(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAR='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-let S=null, ST={matches:0,mwins:0,rounds:0,rwins:0,best:0,diff:1,pace:0,theme:''};
+let S=null, ST={matches:0,mwins:0,rounds:0,rwins:0,best:0,diff:1,pace:0,theme:'',fit:0};
 let thinking=false; const busyThinking=()=>thinking;
 let sel=new Set(), undo=[], busy=false, sortMode=0, timer=null, homeOpen=true;
 
@@ -632,7 +634,17 @@ function fitRack(){
   }
   r.style.setProperty('--tw',Math.floor(best)+'px');
 }
-addEventListener('resize',()=>{if(S&&S.racks) fitRack()});
+// Fit table (setting): shrink the table's tiles just enough that every group shows without scrolling.
+function fitBoard(){
+  const b=$('#board'); b.style.removeProperty('--bw');
+  if(!ST.fit||!S||!S.board) return;
+  const fits=()=>b.scrollHeight<=b.clientHeight+1;
+  const t=b.querySelector('.grp .tile'); if(!t||fits()) return;
+  let lo=16, hi=t.getBoundingClientRect().width;
+  for(let i=0;i<8;i++){const m=(lo+hi)/2; b.style.setProperty('--bw',m+'px'); fits()?lo=m:hi=m}
+  b.style.setProperty('--bw',Math.floor(lo)+'px');
+}
+addEventListener('resize',()=>{if(S&&S.racks){fitRack();fitBoard()}});
 function render(){
   const app=$('#app'), me=S.turn===0&&!S.over;
   app.classList.toggle('t-me',me&&!busy||me&&!!S.from.length);
@@ -663,7 +675,7 @@ function render(){
   // rack
   $('#rack').innerHTML=S.racks[0].map(id=>tileHTML(id,(sel.has(id)?'sel ':'')+(S.newTile===id?'pop':''))).join('');
   $('#rackN').textContent=`· ${S.racks[0].length}`;
-  fitRack();
+  fitRack(); fitBoard();
   const ret=sOK&&[...sel].some(isFrom)&&[...sel].every(x=>inRack(x)||isFrom(x));
   $('#rackR').innerHTML=ret?'<button class="ret" data-drop="rack">Return to rack</button>':`<span class="tag ${S.opened[0]?'on':''}">${S.opened[0]?'Opened':'Not opened · 30 to open'}</span>`;
   // status
@@ -918,14 +930,15 @@ function segHTML(id,opts,v){return `<div class="seg" id="${id}">${opts.map((o,i)
 function wireSeg(id,f){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{f(+b.dataset.v);document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x===b));save()})}
 function statsHTML(){return `<div class="stats"><div><b>${ST.mwins}</b><small>Matches won</small></div><div><b>${ST.matches}</b><small>Played</small></div><div><b>${ST.rwins}</b><small>Rounds won</small></div><div><b>${ST.best}</b><small>Best round</small></div></div>`}
 function showMenu(){
-  sheet(`<div class="menu"><h3>Tile Shift</h3><p class="lead">Round ${S.round} of 4 · You vs Fox, Owl and Panda</p>
+  sheet(`<div class="menu"><h3>Settings</h3><p class="lead">Round ${S.round} of 4 · You vs Fox, Owl and Panda</p>
   <div class="set"><span>Opponents<small>Hard players split runs and borrow tiles</small></span>${segHTML('dfS',['Easy','Normal','Hard'],ST.diff)}</div>
   <div class="set"><span>Pace</span>${segHTML('pcS',['Calm','Quick'],ST.pace)}</div>
+  <div class="set"><span>Table tiles<small>Fit table shrinks tiles so every group shows</small></span>${segHTML('ftS',['Standard','Fit table'],ST.fit?1:0)}</div>
   <div class="set"><span>Theme</span>${segHTML('thS',['Auto','Light','Dark'],['','light','dark'].indexOf(ST.theme||''))}</div>
   ${statsHTML()}
   <button class="big-btn blue" id="rsB">Resume</button>
   <div class="mrow"><button id="htB">How to play</button><button id="nmB">New match</button><button id="hmB">Home</button></div><p class="ver">Version ${VER}</p></div>`);
-  wireSeg('dfS',v=>ST.diff=v); wireSeg('pcS',v=>ST.pace=v); wireSeg('thS',v=>setTheme(['','light','dark'][v]));
+  wireSeg('dfS',v=>ST.diff=v); wireSeg('pcS',v=>ST.pace=v); wireSeg('thS',v=>setTheme(['','light','dark'][v])); wireSeg('ftS',v=>{ST.fit=v;fitBoard()});
   $('#rsB').onclick=closeSheet;
   $('#htB').onclick=()=>showGuide(true);
   $('#nmB').onclick=()=>{clearTimeout(timer);newMatch()};
