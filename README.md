@@ -14,7 +14,8 @@ or **Return to rack**. A tile dropped on empty table joins the group you're buil
 one move; Hint makes playable tiles bounce; Sort switches between number and colour order. The turn-order strip at the
 top lights up whoever is playing, and tiles a computer player just placed keep a ring in its colour until your next move.
 
-Settings (menu): opponents Easy / Normal / Hard (Normal also splits runs; Hard also borrows table tiles) and pace.
+The sun / moon button at the top switches light and dark mode. The menu (one screen) has opponents Easy / Normal / Hard
+(Normal also splits runs; Hard also borrows table tiles), pace, theme (Auto / Light / Dark), your record, and How to play.
 A game in progress is saved in the browser.
 
 Open `index.html` in any browser. No build step, no dependencies.

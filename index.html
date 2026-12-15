@@ -36,7 +36,15 @@ button:disabled{cursor:default}
 #app{height:100dvh;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
   padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(14px,env(safe-area-inset-left))}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.hl{display:flex}.hr{display:flex;gap:8px;justify-content:flex-end}
+.thm svg{width:20px;height:20px}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mrow button{height:48px;border-radius:14px;background:var(--tile2);font-weight:600;font-size:14px}
+.menu h3{font-size:22px}.menu .lead{margin:4px 0 6px;font-size:13px}
+.menu .set{padding:9px 0}.menu .set:last-of-type{border-bottom:0}
+.menu .stats{margin:10px 0 14px}.menu .stats div{padding:8px 4px}.menu .stats b{font-size:18px}
+.menu .big-btn{height:50px}
 .ib{width:44px;height:44px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex:none}
 .burger{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
 .score{width:auto;min-width:44px;padding:0 10px;flex-direction:column;line-height:1}
@@ -217,9 +225,9 @@ button:disabled{cursor:default}
 <body>
 <div id="app">
   <header class="top">
-    <button class="ib" id="menuB" aria-label="Menu"><span class="burger"></span></button>
+    <div class="hl"><button class="ib" id="menuB" aria-label="Menu"><span class="burger"></span></button></div>
     <div class="ttl"><div class="brand">Tile Shift</div><div class="rnd"><span id="rndT">Round 1 of 4</span><span class="pool" id="poolC"><i></i><b id="poolN">0</b></span></div></div>
-    <button class="ib score" id="scoreB" aria-label="Scores"><span id="myScore">0</span><small>pts</small></button>
+    <div class="hr"><button class="ib thm" data-thm aria-label="Switch light or dark mode"></button><button class="ib score" id="scoreB" aria-label="Scores"><span id="myScore">0</span><small>pts</small></button></div>
   </header>
   <nav class="seats" id="seats" aria-label="Turn order"></nav>
   <main class="board" id="board"><div class="groups" id="groups"></div><div class="empty" id="emptyB" hidden><b>The table is empty</b>Open with groups worth 30+ points</div></main>
@@ -248,7 +256,7 @@ const C=id=>Math.floor(id/26), N=id=>Math.floor(id%26/2)+1, J=id=>id>=104;
 const tv=id=>J(id)?30:N(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAR='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-let S=null, ST={matches:0,mwins:0,rounds:0,rwins:0,best:0,diff:1,pace:0};
+let S=null, ST={matches:0,mwins:0,rounds:0,rwins:0,best:0,diff:1,pace:0,theme:''};
 let thinking=false; const busyThinking=()=>thinking;
 let sel=new Set(), undo=[], busy=false, sortMode=0, timer=null, homeOpen=true;
 
@@ -739,17 +747,22 @@ function segHTML(id,opts,v){return `<div class="seg" id="${id}">${opts.map((o,i)
 function wireSeg(id,f){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{f(+b.dataset.v);document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x===b));save()})}
 function statsHTML(){return `<div class="stats"><div><b>${ST.mwins}</b><small>Matches won</small></div><div><b>${ST.matches}</b><small>Played</small></div><div><b>${ST.rwins}</b><small>Rounds won</small></div><div><b>${ST.best}</b><small>Best round</small></div></div>`}
 function showMenu(){
-  sheet(`<h3>Tile Shift</h3><p class="lead">You vs Fox, Owl and Panda. Play goes You, Fox, Owl, Panda: whoever is lit up in the strip is playing.</p>
-  <div class="set"><span>Opponents<small>Hard players split runs and borrow table tiles</small></span>${segHTML('dfS',['Easy','Normal','Hard'],ST.diff)}</div>
+  sheet(`<div class="menu"><h3>Tile Shift</h3><p class="lead">Round ${S.round} of 4 · You vs Fox, Owl and Panda</p>
+  <div class="set"><span>Opponents<small>Hard players split runs and borrow tiles</small></span>${segHTML('dfS',['Easy','Normal','Hard'],ST.diff)}</div>
   <div class="set"><span>Pace</span>${segHTML('pcS',['Calm','Quick'],ST.pace)}</div>
-  <h4>How to play</h4>${rulesHTML()}
-  <h4>Your record</h4>${statsHTML()}
-  <button class="big-btn" id="rsB" style="margin-top:16px">Resume</button>
-  <button class="ghost-btn" id="nmB">New match</button><button class="ghost-btn" id="hmB">Home</button>`);
-  wireSeg('dfS',v=>ST.diff=v); wireSeg('pcS',v=>ST.pace=v);
+  <div class="set"><span>Theme</span>${segHTML('thS',['Auto','Light','Dark'],['','light','dark'].indexOf(ST.theme||''))}</div>
+  ${statsHTML()}
+  <button class="big-btn blue" id="rsB">Resume</button>
+  <div class="mrow"><button id="htB">How to play</button><button id="nmB">New match</button><button id="hmB">Home</button></div></div>`);
+  wireSeg('dfS',v=>ST.diff=v); wireSeg('pcS',v=>ST.pace=v); wireSeg('thS',v=>setTheme(['','light','dark'][v]));
   $('#rsB').onclick=closeSheet;
+  $('#htB').onclick=showRules;
   $('#nmB').onclick=()=>{clearTimeout(timer);newMatch()};
   $('#hmB').onclick=()=>{closeSheet();showHome()};
+}
+function showRules(){
+  sheet(`<div class="menu"><h3>How to play</h3><p class="lead">Empty your rack before Fox, Owl and Panda.</p>${rulesHTML()}<button class="big-btn" id="bkB">Back to menu</button></div>`);
+  $('#bkB').onclick=showMenu;
 }
 
 /* ---------- home ---------- */
@@ -758,7 +771,7 @@ function showHome(){
   const live=S&&!S.matchOver;
   const t=(c,n)=>c*26+(n-1)*2;
   const d=document.createElement('div'); d.className='home'; d.id='home';
-  d.innerHTML=`<div class="hwrap"><div class="htop"><span class="logo">27</span><b>BG27</b></div>
+  d.innerHTML=`<div class="hwrap"><div class="htop"><span class="logo">27</span><b>BG27</b><button class="ib thm" data-thm aria-label="Switch light or dark mode"></button></div>
   <div class="hero"><div class="hart"><div class="ln">${[t(0,5),t(0,6),t(0,7)].map(x=>tileHTML(x)).join('')}</div><div class="ln">${[t(1,11),104,t(3,11)].map(x=>tileHTML(x)).join('')}</div><div class="ln">${[t(2,1),t(2,2),t(2,3)].map(x=>tileHTML(x)).join('')}</div></div>
   <h1>Tile Shift</h1><p>Build runs and sets. Rearrange the table. Empty your rack first.</p></div>
   <div class="hbtns">${live?`<button class="big-btn blue" id="ctB">Continue · round ${S.round} of 4</button><button class="ghost-btn" id="nwB" style="margin-top:0">New match</button>`:`<button class="big-btn blue" id="nwB">Play</button>`}</div>
@@ -766,11 +779,28 @@ function showHome(){
   <h4 style="font-size:13px;color:var(--sub);font-weight:600;margin:20px 0 10px">How to play</h4>${rulesHTML()}
   ${ST.matches?`<h4 style="font-size:13px;color:var(--sub);font-weight:600;margin:4px 0 10px">Your record</h4>${statsHTML()}`:''}</div>`;
   document.body.appendChild(d);
+  applyTheme();
   wireSeg('dfH',v=>ST.diff=v);
   const go=()=>{d.remove();homeOpen=false};
   if($('#ctB')) $('#ctB').onclick=()=>{go();beginTurn(true)};
   $('#nwB').onclick=()=>{go();newMatch()};
 }
+
+/* ---------- theme ---------- */
+const ROOT=document.documentElement, HOST_THEME=ROOT.getAttribute('data-theme');
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>';
+const isDark=()=>{const t=ROOT.getAttribute('data-theme'); return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function applyTheme(){
+  const t=ST.theme||HOST_THEME;
+  t?ROOT.setAttribute('data-theme',t):ROOT.removeAttribute('data-theme');
+  const d=isDark();
+  document.querySelectorAll('[data-thm]').forEach(b=>{b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')});
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',d?'#0F1012':'#F6F5F2'));
+}
+function setTheme(t){ST.theme=t;applyTheme();save()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-thm]')){setTheme(isDark()?'light':'dark');const s=$('#thS');if(s) s.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===['','light','dark'].indexOf(ST.theme)))}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
 /* ---------- bits ---------- */
 let tt=null;
@@ -795,6 +825,7 @@ function start(data){
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   if(d){S=d.S||null; Object.assign(ST,d.ST||{}); sortMode=d.sortMode||0}
   if(!S||!S.racks) S=null;
+  applyTheme();
   if(S) render(); else {S={round:0,scores:[0,0,0,0],hist:[],matchOver:true,pool:[],racks:[[],[],[],[]],board:[],opened:[0,0,0,0],turn:0,over:true,last:['','','',''],fresh:[],from:[],res:{w:0,gain:[0,0,0,0],pen:[0,0,0,0],racks:[[],[],[],[]]}}; render(); S=null}
   showHome();
 }
