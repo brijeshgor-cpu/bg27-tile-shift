@@ -6,6 +6,9 @@ A rummy tile game for the browser: you against three computer players (Fox, Owl 
 - **Run:** 3 or more numbers in a row in one colour. **Set:** 3 or 4 of one number, all different colours.
 - **Open** with groups worth 30+ points, all from your own rack. After that you can rearrange anything on the table
   (split, join, borrow tiles) as long as every group is valid when you tap Done.
+- A start draw decides who goes first: everyone draws a tile, highest number starts (jokers and ties draw again).
+- Every tile is drawn from the bag at random at the moment it is drawn (secure browser random numbers). Fox, Owl and Panda
+  only see their own tiles and the table, never yours or the bag.
 - Can't play? Draw a tile. First to empty their rack wins the round and collects the points left in the other racks
   (a joker counts 30). If the pool runs out and nobody can play, the fewest points left wins. A match is 4 rounds.
 

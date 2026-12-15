@@ -176,6 +176,7 @@ button:disabled{cursor:default}
 .left{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
 .left .tile{--w:18px;border-radius:4px;box-shadow:none}
 .left .tile b{font-size:10px}.left .tile .sh{display:none}
+.sdt{display:flex;gap:3px;flex:none}.sdt .tile{--w:34px}.sdt .tile.was{opacity:.4}
 .big-btn{width:100%;height:54px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
 .big-btn.blue{background:var(--p0);color:#fff}
 .ghost-btn{width:100%;height:50px;border-radius:16px;background:var(--tile2);font-weight:600;margin-top:10px}
@@ -358,7 +359,7 @@ function plan(rack0,board0,opened,lvl){
   if(opened){
     const before={board:board.map(g=>[...g]),rack:[...rack],played:[...played]};
     let changed=true,guard=0;
-    const lazy=lvl===0&&Math.random()<.35;
+    const lazy=lvl===0&&rnd(100)<35;
     while(changed&&guard++<60&&rack.length&&!lazy){
       changed=false;
       const order=[...rack].sort((a,b)=>J(a)-J(b));
@@ -392,17 +393,49 @@ function plan(rack0,board0,opened,lvl){
 }
 
 /* ---------- game flow ---------- */
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// fair random whole number 0..n-1 from the browser's secure generator (no bias, no fixed sequence)
+function rnd(n){
+  try{const lim=Math.floor(4294967296/n)*n, b=new Uint32Array(1); do crypto.getRandomValues(b); while(b[0]>=lim); return b[0]%n}
+  catch(e){return Math.floor(Math.random()*n)}
+}
+// take one tile from the bag at random, at the moment it's drawn
+const pick=pool=>pool.splice(rnd(pool.length),1)[0];
+// start draw: everyone draws a tile; highest number starts; jokers and ties among the highest draw again; tiles go back
+function startDraw(pool){
+  const draws=[[],[],[],[]]; let live=[0,1,2,3];
+  for(let guard=0;guard<20&&live.length>1;guard++){
+    const got={}; const tmp=[];
+    for(const p of live){let t=pick(pool); while(J(t)){draws[p].push(t);tmp.push(t);t=pick(pool)} draws[p].push(t);tmp.push(t);got[p]=N(t)}
+    pool.push(...tmp);
+    const hi=Math.max(...live.map(p=>got[p])); live=live.filter(p=>got[p]===hi);
+  }
+  return {draws,first:live[0]};
+}
 function newMatch(){
   S={round:0,scores:[0,0,0,0],hist:[],matchOver:false};
   ST.matches++; newRound();
 }
 function newRound(){
-  const pool=shuffle([...Array(106).keys()]);
-  Object.assign(S,{pool,racks:[0,1,2,3].map(()=>pool.splice(0,14)),board:[],opened:[false,false,false,false],
+  const pool=[...Array(106).keys()];
+  const sd=startDraw(pool);
+  const racks=[[],[],[],[]];
+  for(let k=0;k<14;k++) for(let p=0;p<4;p++) racks[(sd.first+p)%4].push(pick(pool));
+  Object.assign(S,{pool,racks,sd,pendingStart:true,board:[],opened:[false,false,false,false],
     round:S.round+1,passes:0,over:false,aiDone:false,last:['','','',''],fresh:[],from:[],snap:null,res:null,newTile:null});
-  S.turn=(S.round-1)%4;
-  sortRack(); closeSheet(); beginTurn(); save();
+  S.turn=sd.first;
+  sortRack(); closeSheet(); save(); paint(); showStart();
+}
+function showStart(){
+  const sd=S.sd, f=sd.first;
+  const rows=[0,1,2,3].map(i=>{
+    const d=sd.draws[i], last=N(d[d.length-1]), tied=d.filter(t=>!J(t)).length>1, jk=d.some(J);
+    const sub=(i===f?'Starts with '+last:(tied?'Tied, then drew ':'Drew ')+last)+(i===f&&tied?' after a tie':'')+(jk?' · joker, drew again':'');
+    const tiles=d.map((id,k)=>tileHTML(id,'pop'+(k<d.length-1?' was':''))).join('');
+    return `<div class="row s${i} ${i===f?'win':''}"><span class="av">${P[i].l}</span><span class="nm">${P[i].n}<small>${sub}</small></span><span class="sdt">${tiles}</span></div>`;
+  }).join('');
+  sheet(`<div class="menu"><h3>${f===0?'You start':P[f].n+' starts'}</h3><p class="lead">Everyone drew a tile at random. Highest number starts; jokers and ties draw again. The tiles went back in the bag before dealing.</p><div class="rows">${rows}</div><button class="big-btn blue" id="dlB">${f===0?'Deal tiles · your turn':'Deal tiles'}</button></div>`,true);
+  document.querySelectorAll('.sdt .tile').forEach((t,i)=>t.style.animationDelay=(i*120)+'ms');
+  $('#dlB').onclick=()=>{S.pendingStart=false;closeSheet();save();beginTurn()};
 }
 function beginTurn(resume){
   busy=false; sel.clear(); clearTimeout(timer);
@@ -440,7 +473,7 @@ function aiTurn(){
     save();
     if(!S.racks[p].length){timer=setTimeout(()=>endRound(p),900);return}
   }else if(S.pool.length){
-    S.racks[p].push(S.pool.pop()); S.passes=0; S.last[p]='Drew a tile';
+    S.racks[p].push(pick(S.pool)); S.passes=0; S.last[p]='Drew a tile';
     flyBack($('#poolC').getBoundingClientRect(),seatRect(p)); paint(); save();
   }else{S.passes++; S.last[p]='Passed'; paint(); save()}
   timer=setTimeout(nextTurn,[1100,600][ST.pace]);
@@ -518,7 +551,7 @@ function draw(){
   if(S.from.length) restore();
   S.fresh=[];
   if(S.pool.length){
-    const id=S.pool.pop(); S.racks[0].push(id); S.newTile=id; S.passes=0; S.last[0]='Drew a tile';
+    const id=pick(S.pool); S.racks[0].push(id); S.newTile=id; S.passes=0; S.last[0]='Drew a tile';
     busy=true; S.snap=null; paint({origin:$('#poolC').getBoundingClientRect()});
   }else{S.passes++; S.last[0]='Passed'; busy=true; S.snap=null; paint()}
   save(); timer=setTimeout(()=>{S.newTile=null;nextTurn()},700);
@@ -752,7 +785,7 @@ function rulesHTML(){
   <li>${ex([104],1)}<span><b>Joker</b> stands in for any tile. Left in your rack it costs 30.</span></li>
   <li>${ex([t(3,10),t(3,11),t(3,12)],1)}<span><b>Open</b> with groups worth 30+ points, all from your own rack.</span></li>
   <li>${ex([t(0,8),t(1,8),t(2,8),t(3,8)],1)}<span><b>Then shift</b> anything on the table: split, join and borrow tiles, as long as every group is valid when you tap Done.</span></li>
-  <li>${ex([t(1,1)],1)}<span>Can’t play? <b>Draw a tile.</b> Empty your rack first to win the round. 4 rounds a match.</span></li></ul>`;
+  <li>${ex([t(1,1)],1)}<span>Every draw comes from the bag at random. Fox, Owl and Panda only see their own tiles and the table. Can’t play? <b>Draw a tile.</b> Empty your rack first to win the round. 4 rounds a match.</span></li></ul>`;
 }
 function segHTML(id,opts,v){return `<div class="seg" id="${id}">${opts.map((o,i)=>`<button data-v="${i}" class="${i===v?'on':''}">${o}</button>`).join('')}</div>`}
 function wireSeg(id,f){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{f(+b.dataset.v);document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle('on',x===b));save()})}
@@ -793,7 +826,7 @@ function showHome(){
   applyTheme();
   wireSeg('dfH',v=>ST.diff=v);
   const go=()=>{d.remove();homeOpen=false};
-  if($('#ctB')) $('#ctB').onclick=()=>{go();beginTurn(true)};
+  if($('#ctB')) $('#ctB').onclick=()=>{go(); if(S.pendingStart&&S.sd) showStart(); else beginTurn(true)};
   $('#nwB').onclick=()=>{go();newMatch()};
 }
 
