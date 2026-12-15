@@ -136,7 +136,7 @@ button:disabled{cursor:default}
 .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--tile2);color:var(--sub)}
 .tag.on{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
 .ret{font-size:12px;font-weight:700;color:#fff;background:var(--p0);padding:4px 10px;border-radius:9px;min-height:26px}
-.rack{display:flex;flex-wrap:wrap;gap:5px;max-height:calc(var(--tw)*1.32*2 + 5px + 10px);overflow-y:auto;padding-top:6px;margin-top:-6px;min-height:calc(var(--tw)*1.32)}
+.rack{display:flex;flex-wrap:wrap;gap:5px;max-height:calc(var(--tw)*1.32*6 + 40px);overflow-y:auto;padding-top:6px;margin-top:-6px;min-height:calc(var(--tw)*1.32)}
 
 .bar{display:flex;gap:8px}
 .btn{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;background:var(--card);box-shadow:var(--shadow);transition:opacity .2s,transform .1s,background .2s;padding:0 12px;flex:none}
@@ -251,12 +251,11 @@ button:disabled{cursor:default}
   #app{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
   :root{--tw:min(56px,calc((100vw - 61px)/7));--bw:min(44px,9.4vw)}
   .rackw{padding:8px 8px 10px}
-  .rack{gap:4px;max-height:calc(var(--tw)*1.32*3 + 8px + 10px)}
+  .rack{gap:4px}
   .tile b{font-size:calc(var(--w)*.56)}
   .groups{gap:10px 8px;padding:14px 8px 16px}
   .grp{padding:4px;gap:2px}
 }
-@media (max-width:560px) and (max-height:700px){.rack{max-height:calc(var(--tw)*1.32*2 + 4px + 10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-height:680px){.seat{padding:5px 6px}.av{width:30px;height:30px;font-size:13px}.status{min-height:38px}.status h2{font-size:17px}.btn{height:46px}}
 @media (min-width:760px){:root{--tw:52px;--bw:42px}.groups{gap:14px 14px;padding:20px}}
@@ -290,7 +289,7 @@ button:disabled{cursor:default}
 {
 const $=s=>document.querySelector(s);
 const KEY='bg27-tileshift-v1';
-const VER='1.8 · 15 Dec 2026';
+const VER='1.9 · 15 Dec 2026';
 const SHOT_H={open:538,shift:538,turn:538};
 const P=[{n:'You',l:'Y'},{n:'Fox',l:'F'},{n:'Owl',l:'O'},{n:'Panda',l:'P'}];
 const CN=['red','blue','green','purple'];
@@ -615,6 +614,23 @@ function paint(o={}){
       {duration:isNew?480:320,easing:'cubic-bezier(.2,.8,.2,1)',delay:isNew&&o.stagger?(k++)*90:0,fill:'backwards'});
   });
 }
+// Show every rack tile: keep full size while the hand fits in 2 rows (3 on tall screens),
+// then shrink the tiles and add rows so nothing is ever hidden off the bottom.
+function fitRack(){
+  const r=$('#rack'), n=S.racks[0].length; r.style.removeProperty('--tw');
+  const t=r.querySelector('.tile'); if(!t||!n) return;
+  const W=r.clientWidth, gap=parseFloat(getComputedStyle(r).columnGap)||4, base=t.getBoundingClientRect().width;
+  const fullRows=innerHeight>=760?3:2, per0=Math.max(1,Math.floor((W+gap)/(base+gap)));
+  if(Math.ceil(n/per0)<=fullRows) return;
+  // biggest tile that fits both the rack's width and about a third of the screen's height
+  const budget=innerHeight*.32; let best=0;
+  for(let rows=fullRows;rows<=7;rows++){
+    const per=Math.ceil(n/rows), byW=(W-gap*(per-1))/per-.5, byH=(budget/rows-gap)/1.32;
+    best=Math.max(best,Math.min(base,byW,byH));
+  }
+  r.style.setProperty('--tw',Math.floor(best)+'px');
+}
+addEventListener('resize',()=>{if(S&&S.racks) fitRack()});
 function render(){
   const app=$('#app'), me=S.turn===0&&!S.over;
   app.classList.toggle('t-me',me&&!busy||me&&!!S.from.length);
@@ -645,6 +661,7 @@ function render(){
   // rack
   $('#rack').innerHTML=S.racks[0].map(id=>tileHTML(id,(sel.has(id)?'sel ':'')+(S.newTile===id?'pop':''))).join('');
   $('#rackN').textContent=`· ${S.racks[0].length}`;
+  fitRack();
   const ret=sOK&&[...sel].some(isFrom)&&[...sel].every(x=>inRack(x)||isFrom(x));
   $('#rackR').innerHTML=ret?'<button class="ret" data-drop="rack">Return to rack</button>':`<span class="tag ${S.opened[0]?'on':''}">${S.opened[0]?'Opened':'Not opened · 30 to open'}</span>`;
   // status
