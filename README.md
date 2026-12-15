@@ -21,6 +21,11 @@ The sun / moon button at the top switches light and dark mode. The menu (one scr
 (Normal also splits runs; Hard also borrows table tiles), pace, theme (Auto / Light / Dark), your record, and How to play.
 A game in progress is saved in the browser.
 
+The **?** button at the top opens Rules & combinations: every valid run and set (with jokers), the 30-point
+opening, the table moves (add, complete, split, borrow, win the joker), what isn't allowed, turns and scoring,
+with real screenshots in light and dark. Regenerate the screenshots after design changes with
+`node tools/help-shots.cjs` (Playwright + Pillow), then copy `help/sizes.json` into `SHOT_H` in `index.html`.
+
 Open `index.html` in any browser. No build step, no dependencies.
 
 ## Add to your Home Screen
