@@ -1,5 +1,5 @@
 // Offline support: always try the network first (so updates show at once), fall back to the saved copy.
-const CACHE='bg27-tile-shift-v2';
+const CACHE='bg27-tile-shift-v3';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icons/icon-192.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
