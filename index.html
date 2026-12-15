@@ -217,6 +217,17 @@ button:disabled{cursor:default}
 .hbtns{display:flex;flex-direction:column;gap:10px}
 .who4{display:flex;gap:8px;margin:6px 0 4px}
 .who4 .seat{opacity:1!important}
+/* phones: bigger tiles, 7 to a rack row */
+@media (max-width:560px){
+  #app{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  :root{--tw:min(56px,calc((100vw - 61px)/7));--bw:min(44px,9.4vw)}
+  .rackw{padding:8px 8px 10px}
+  .rack{gap:4px;max-height:calc(var(--tw)*1.32*3 + 8px + 10px)}
+  .tile b{font-size:calc(var(--w)*.56)}
+  .groups{gap:10px 8px;padding:14px 8px 16px}
+  .grp{padding:4px;gap:2px}
+}
+@media (max-width:560px) and (max-height:700px){.rack{max-height:calc(var(--tw)*1.32*2 + 4px + 10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-height:680px){.seat{padding:5px 6px}.av{width:30px;height:30px;font-size:13px}.status{min-height:38px}.status h2{font-size:17px}.btn{height:46px}}
 @media (min-width:760px){:root{--tw:52px;--bw:42px}.groups{gap:14px 14px;padding:20px}}
