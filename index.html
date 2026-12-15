@@ -145,7 +145,8 @@ button:disabled{cursor:default}
 .btn.pri{flex:1;background:var(--ink);color:var(--bg);font-size:16px}
 .btn.pri.go{background:var(--p0);color:#fff}
 .btn:disabled{opacity:.4}
-@media (max-width:420px){.btn .lb{display:none}.btn{width:52px;padding:0}.btn.pri{width:auto}}
+@media (max-width:560px){.bar{gap:6px}.btn:not(.pri){flex-direction:column;gap:2px;width:58px;padding:0;font-size:11px}.btn:not(.pri) .lb{display:block;line-height:1}.btn:not(.pri) svg{width:19px;height:19px}}
+@media (max-width:350px){.btn:not(.pri){width:50px}}
 
 /* ghost */
 .ghost{position:fixed;z-index:200;pointer-events:none;display:flex;gap:3px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25));transform:rotate(-3deg)}
@@ -277,6 +278,7 @@ button:disabled{cursor:default}
   </section>
   <div class="bar">
     <button class="btn" id="undoB" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lb">Undo</span></button>
+    <button class="btn" id="resetB" aria-label="Reset turn: put every tile back where it was"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lb">Reset</span></button>
     <button class="btn" id="sortB" aria-label="Sort tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span class="lb" id="sortL">Sort</span></button>
     <button class="btn" id="hintB" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span class="lb">Hint</span></button>
     <button class="btn pri" id="goB">Draw tile</button>
@@ -289,7 +291,7 @@ button:disabled{cursor:default}
 {
 const $=s=>document.querySelector(s);
 const KEY='bg27-tileshift-v1';
-const VER='1.9 · 15 Dec 2026';
+const VER='2.0 · 15 Dec 2026';
 const SHOT_H={open:538,shift:538,turn:538};
 const P=[{n:'You',l:'Y'},{n:'Fox',l:'F'},{n:'Owl',l:'O'},{n:'Panda',l:'P'}];
 const CN=['red','blue','green','purple'];
@@ -686,6 +688,7 @@ function render(){
   // bar
   const g=$('#goB');
   $('#undoB').disabled=!myTurn()||!undo.length;
+  $('#resetB').disabled=!myTurn()||!changed();
   $('#hintB').disabled=!myTurn();
   $('#sortB').disabled=S.over;
   $('#sortL').textContent=sortMode?'Colour':'1–13';
@@ -776,6 +779,12 @@ $('#goB').onclick=()=>{
   if(S.over){S.matchOver?newMatch():newRound();return}
   if(!myTurn()) return;
   S.from.length?done():draw();
+};
+function changed(){return !!S.snap&&(S.from.length>0||JSON.stringify(S.board)!==JSON.stringify(S.snap.board)||JSON.stringify(S.racks[0])!==JSON.stringify(S.snap.rack))}
+$('#resetB').onclick=()=>{
+  if(!myTurn()||!changed()) return;
+  pushUndo(); S.board=S.snap.board.map(g=>[...g]); S.racks[0]=[...S.snap.rack]; S.from=[]; sel.clear();
+  paint(); save(); toast('Back to the start of your turn. Undo brings your moves back');
 };
 $('#undoB').onclick=()=>{if(!myTurn()||!undo.length) return; const u=undo.pop(); S.board=u.board; S.racks[0]=u.rack; S.from=u.from; sel.clear(); paint(); save()};
 $('#sortB').onclick=()=>{sortMode^=1; sortRack(); paint(); save(); toast(sortMode?'Sorted by colour':'Sorted by number')};
