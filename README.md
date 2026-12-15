@@ -1,0 +1,28 @@
+# BG27 Tile Shift
+
+A rummy tile game for the browser: you against three computer players (Fox, Owl and Panda).
+
+- 106 tiles: 1–13 in four colours (red, blue, green, purple), two of each, plus two jokers. Everyone starts with 14.
+- **Run:** 3 or more numbers in a row in one colour. **Set:** 3 or 4 of one number, all different colours.
+- **Open** with groups worth 30+ points, all from your own rack. After that you can rearrange anything on the table
+  (split, join, borrow tiles) as long as every group is valid when you tap Done.
+- Can't play? Draw a tile. First to empty their rack wins the round and collects the points left in the other racks
+  (a joker counts 30). If the pool runs out and nobody can play, the fewest points left wins. A match is 4 rounds.
+
+Move tiles by dragging (one tile, or several you've selected) or by tapping tiles and then a **+** slot, **New group**
+or **Return to rack**. A tile dropped on empty table joins the group you're building if it still fits. Undo steps back
+one move; Hint makes playable tiles bounce; Sort switches between number and colour order. The turn-order strip at the
+top lights up whoever is playing, and tiles a computer player just placed keep a ring in its colour until your next move.
+
+Settings (menu): opponents Easy / Normal / Hard (Normal also splits runs; Hard also borrows table tiles) and pace.
+A game in progress is saved in the browser.
+
+Open `index.html` in any browser. No build step, no dependencies.
+
+## Add to your Home Screen
+
+Once GitHub Pages is on, open https://brijeshgor-cpu.github.io/bg27-tile-shift/ and:
+- **iPhone / iPad (Safari):** Share → Add to Home Screen.
+- **Android (Chrome):** menu ⋮ → Add to Home screen (or Install app).
+
+It opens full-screen like an app and works offline after the first visit. Icons are built by `node tools/make-icons.cjs`.
