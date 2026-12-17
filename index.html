@@ -262,6 +262,41 @@ button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-height:680px){.seat{padding:5px 6px}.av{width:30px;height:30px;font-size:13px}.status{min-height:38px}.status h2{font-size:17px}.btn{height:46px}}
 @media (min-width:760px){:root{--tw:52px;--bw:42px}.groups{gap:14px 14px;padding:20px}}
+/* iPad and other tablets: bigger tiles, wider table, larger touch targets */
+@media (min-width:700px) and (min-height:700px){
+  :root{--tw:60px;--bw:50px}
+  #app{max-width:1240px;gap:12px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  .ib{width:50px;height:50px;border-radius:16px}.score span{font-size:17px}
+  .brand{font-size:19px}.rnd{font-size:14px}
+  .seat{padding:9px 12px;border-radius:18px}.av{width:40px;height:40px;font-size:17px}.who b{font-size:15px}.who small{font-size:12px}
+  .groups{gap:18px 16px;padding:22px}.grp{padding:6px;gap:4px;border-radius:14px}
+  .status{min-height:54px}.status h2{font-size:22px}.status p{font-size:14.5px}
+  .rackw{padding:12px 14px 14px;border-radius:24px}.rack{gap:7px}.rackhd{font-size:13px}.rackhd b{font-size:15px}
+  .btn{height:60px;border-radius:18px;font-size:16px;padding:0 18px}.btn svg{width:21px;height:21px}.bar{gap:10px}
+}
+@media (min-width:700px) and (min-height:1000px){:root{--tw:64px;--bw:56px}}
+@media (min-width:1000px) and (min-height:760px){:root{--tw:66px;--bw:54px}}
+@media (min-width:1000px) and (min-height:1000px){:root{--bw:58px}}
+/* phone held sideways: table on the left, your rack and buttons on the right */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--tw:40px;--bw:34px}
+  #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,41%);grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"top seats" "board status" "board rack" "board bar";gap:6px 12px;
+    padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+  .top{grid-area:top}.seats{grid-area:seats}.board{grid-area:board;border-radius:18px}.status{grid-area:status}.bar{grid-area:bar}
+  .rackw{grid-area:rack;display:flex;flex-direction:column;min-height:0;padding:6px 8px 8px;border-radius:16px}
+  .rackhd{margin-bottom:4px;min-height:18px}
+  .rack{flex:1;max-height:none;min-height:0;gap:4px;align-content:flex-start}
+  .ib{width:38px;height:38px;border-radius:12px}
+  .seats{gap:4px}.seat{flex-direction:row;gap:5px;padding:4px 6px;border-radius:12px;text-align:left}.who small,.chev{display:none}
+  .av{width:28px;height:28px;font-size:12px}.who b{font-size:12px}
+  .status{min-height:0;gap:9px}.status .dot{width:9px;height:9px}.status h2{font-size:15px}.status p{font-size:12px}
+  .groups{gap:8px 8px;padding:10px 8px 12px}.grp{padding:3px;gap:2px}
+  .bar{gap:5px}.btn{height:42px;border-radius:13px}
+  .btn:not(.pri){flex-direction:column;gap:2px;width:50px;padding:0;font-size:10px}.btn:not(.pri) .lb{display:block;line-height:1}.btn:not(.pri) svg{width:17px;height:17px}
+  .btn.pri{flex:1}
+  .hero{min-height:170px;padding:20px 22px}.hart{top:14px}
+}
 </style>
 </head>
 <body>
@@ -293,13 +328,14 @@ button:disabled{cursor:default}
 {
 const $=s=>document.querySelector(s);
 const KEY='bg27-tileshift-v1';
-const VER='2.2 · 15 Dec 2026';
+const VER='2.3 · 17 Dec 2026';
 const SHOT_H={open:538,shift:538,turn:538};
 const P=[{n:'You',l:'Y'},{n:'Fox',l:'F'},{n:'Owl',l:'O'},{n:'Panda',l:'P'}];
 const CN=['red','blue','green','purple'];
 const C=id=>Math.floor(id/26), N=id=>Math.floor(id%26/2)+1, J=id=>id>=104;
 const tv=id=>J(id)?30:N(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
 const STAR='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 let S=null, ST={matches:0,mwins:0,rounds:0,rwins:0,best:0,diff:1,pace:0,theme:'',fit:0};
 let thinking=false; const busyThinking=()=>thinking;
@@ -624,10 +660,12 @@ function fitRack(){
   const r=$('#rack'), n=S.racks[0].length; r.style.removeProperty('--tw');
   const t=r.querySelector('.tile'); if(!t||!n) return;
   const W=r.clientWidth, gap=parseFloat(getComputedStyle(r).columnGap)||4, base=t.getBoundingClientRect().width;
-  const fullRows=innerHeight>=760?3:2, per0=Math.max(1,Math.floor((W+gap)/(base+gap)));
+  const side=LAND.matches, per0=Math.max(1,Math.floor((W+gap)/(base+gap)));
+  // sideways phone: the rack gets the right-hand column's spare height; otherwise about a third of the screen
+  const budget=side?r.clientHeight-6:innerHeight*.32;
+  const fullRows=side?Math.max(1,Math.floor((budget+gap)/(base*1.32+gap))):innerHeight>=760?3:2;
   if(Math.ceil(n/per0)<=fullRows) return;
-  // biggest tile that fits both the rack's width and about a third of the screen's height
-  const budget=innerHeight*.32; let best=0;
+  let best=0;
   for(let rows=fullRows;rows<=7;rows++){
     const per=Math.ceil(n/rows), byW=(W-gap*(per-1))/per-.5, byH=(budget/rows-gap)/1.32;
     best=Math.max(best,Math.min(base,byW,byH));
@@ -645,6 +683,7 @@ function fitBoard(){
   b.style.setProperty('--bw',Math.floor(lo)+'px');
 }
 addEventListener('resize',()=>{if(S&&S.racks){fitRack();fitBoard()}});
+LAND.addEventListener('change',()=>{if(S&&S.racks) requestAnimationFrame(()=>{fitRack();fitBoard()})});
 function render(){
   const app=$('#app'), me=S.turn===0&&!S.over;
   app.classList.toggle('t-me',me&&!busy||me&&!!S.from.length);
